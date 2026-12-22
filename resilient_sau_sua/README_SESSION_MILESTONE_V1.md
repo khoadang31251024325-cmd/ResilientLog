@@ -1,5 +1,7 @@
 # ResilientLog — Session Persistence Milestone v1
 
+> **Tài liệu mốc phát triển cũ, không phải hướng dẫn trạng thái hiện hành.** Nội dung bên dưới ghi lại một giai đoạn triển khai Session và có các ghi chú/gates đã được cập nhật ở những bước sau. Dùng [README gốc](../README.md), `docs/` và mã nguồn hiện tại trong `ResilientLog_Backend/` cùng `resilientlog-frontend/` làm tài liệu chạy demo.
+
 Current OD catalog, source reviews, route-pair audit, added FR/NFR and data-flow/ERD diagrams are documented in [OD_MVP_CATALOG_AND_REQUIREMENTS.md](docs/OD_MVP_CATALOG_AND_REQUIREMENTS.md). Candidate place rows are in [OD_PLACE_CANDIDATE_V1.csv](docs/OD_PLACE_CANDIDATE_V1.csv). Apply backend SQL migrations in filename order before starting FastAPI.
 
 ## Scope of this patch
