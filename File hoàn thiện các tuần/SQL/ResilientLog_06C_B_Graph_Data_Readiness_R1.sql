@@ -1,0 +1,250 @@
+-- ResilientLog 06C-B-R1 | GRAPH DATA READINESS | READ ONLY
+-- R1 fixes duplicated/invalid CTE block; keeps source_edges-based checks.
+-- Workbook source: ResilientLog_Dataset_chinh.xlsx
+-- Uses the 17 SC-01 node coordinates and 105 consolidated directed edge candidates.
+-- Does NOT INSERT/UPDATE/DELETE, create tables, create temp tables, or change constraints.
+-- Output: one compact result table. Run the whole file in pgAdmin.
+
+WITH
+source_nodes(node_id, latitude, longitude) AS (
+    VALUES
+('11710410699', 10.7222212, 106.6110571),
+    ('12776948859', 10.7222641, 106.6110294),
+    ('6786548527', 10.7222606, 106.611128),
+    ('2358218247', 10.7221769, 106.610965),
+    ('11710410708', 10.7221351, 106.6111148),
+    ('12776948858', 10.7222179, 106.6109391),
+    ('12776948866', 10.7222762, 106.611162),
+    ('12776948846', 10.722343, 106.611101),
+    ('6786548531', 10.7222403, 106.6109249),
+    ('12776948854', 10.7223574, 106.6110475),
+    ('6786548536', 10.7221698, 106.6111853),
+    ('1516822791', 10.7220881, 106.6110193),
+    ('12776948852', 10.7223402, 106.6111751),
+    ('12776948867', 10.7221858, 106.611222),
+    ('4703235747', 10.7222402, 106.6108497),
+    ('12776948848', 10.7222016, 106.6108458),
+    ('12776948849', 10.72228, 106.6108458)
+),
+source_edges(edge_id, from_node, to_node, length_m, oneway, source_sheet, in_sc06) AS (
+    VALUES
+('10565756902-5416576527-0', '10565756902', '5416576527', 20.885362991252254, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('10565756902-8359481483-0', '10565756902', '8359481483', 37.44838795836138, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('11045868731-6732723993-0', '11045868731', '6732723993', 4.042713211578792, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('11710410699-12776948859-0', '11710410699', '12776948859', 5.649259, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('11710410699-2358218247-0', '11710410699', '2358218247', 11.2, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('11710410707-11710410708-0', '11710410707', '11710410708', 18.667, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('11710410707-6786548535-0', '11710410707', '6786548535', 21.66, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('11710410708-11710410699-0', '11710410708', '11710410699', 11.463, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('11710410708-1516822791-0', '11710410708', '1516822791', 11.669, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('11775251458-6786560407-0', '11775251458', '6786560407', 367.97, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('11978436047-1802527565-0', '11978436047', '1802527565', 2.1783743861224965, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('11978436047-5797544675-0', '11978436047', '5797544675', 4.704174314628733, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('12591683966-2212532444-0', '12591683966', '2212532444', 20.18928244537248, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('12776948846-12776948854-0', '12776948846', '12776948854', 6.06, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948848-4703235748-0', '12776948848', '4703235748', 5.553, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948849-4703235747-0', '12776948849', '4703235747', 4.446, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948850-6786548531-0', '12776948850', '6786548531', 32.124, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948852-12776948846-0', '12776948852', '12776948846', 8.102, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948854-4703235735-0', '12776948854', '4703235735', 17.125, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948858-2358218247-0', '12776948858', '2358218247', 5.366, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948859-4703235735-0', '12776948859', '4703235735', 23.233, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948866-6786548527-0', '12776948866', '6786548527', 4.1, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12776948867-6786548536-0', '12776948867', '6786548536', 4.387, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('12782098565-2358218243-0', '12782098565', '2358218243', 394.73, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('12782098599-366453059-0', '12782098599', '366453059', 10.6, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('12782098906-6712678086-0', '12782098906', '6712678086', 2.31, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('1516822789-11710410707-0', '1516822789', '11710410707', 12.19, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('1516822791-1516822789-0', '1516822791', '1516822789', 18.62, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('1516822791-6786548534-0', '1516822791', '6786548534', 18.014, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('1802527565-11978436047-0', '1802527565', '11978436047', 2.1783743861224965, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('1802527565-6727444994-0', '1802527565', '6727444994', 8.66364105677204, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('1852696989-6716241090-0', '1852696989', '6716241090', 15.743879809731052, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852696989-6716241091-0', '1852696989', '6716241091', 14.3251481342221, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852697004-1852697018-0', '1852697004', '1852697018', 54.79375001247113, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852697004-6716241090-0', '1852697004', '6716241090', 39.122723185668505, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852697018-1852697004-0', '1852697018', '1852697004', 54.79375001247113, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852697018-1852697038-0', '1852697018', '1852697038', 104.52172326321588, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852697038-1852697018-0', '1852697038', '1852697018', 104.52172326321589, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852697038-1852697051-0', '1852697038', '1852697051', 24.95908541474738, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852697051-1852697038-0', '1852697051', '1852697038', 24.95908541474738, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('1852697051-8359481483-0', '1852697051', '8359481483', 25.402198614276365, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('2212532444-5735541514-0', '2212532444', '5735541514', 12.98465566406693, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('2242412994-4066528710-0', '2242412994', '4066528710', 13.638001517504865, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('2242413001-5758104203-0', '2242413001', '5758104203', 19.454658743400408, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('2358218243-6740099614-0', '2358218243', '6740099614', 19.65, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('2358218247-1516822791-0', '2358218247', '1516822791', 11.52, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('2358218247-6786548530-0', '2358218247', '6786548530', 16.964, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('4066528708-6739057332-0', '4066528708', '6739057332', 11.49547333268858, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('4066528709-4066528708-0', '4066528709', '4066528708', 9.034586217036493, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('4066528710-4066528709-0', '4066528710', '4066528709', 10.163930926963555, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('4275357752-6726995505-0', '4275357752', '6726995505', 4.427939444533891, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('4275357753-4275357752-0', '4275357753', '4275357752', 105.4842573151788, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('4275357754-4275357753-0', '4275357754', '4275357753', 17.835312892028128, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('4275357755-4275357754-0', '4275357755', '4275357754', 75.46031472231334, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('4275364009-9577384069-0', '4275364009', '9577384069', 13.685105373068126, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('4275364010-4275364009-0', '4275364010', '4275364009', 23.41334412275932, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('4275364011-4275364010-0', '4275364011', '4275364010', 39.66191952894655, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('4275364012-4275364011-0', '4275364012', '4275364011', 54.36290494814909, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('4276171693-5735376937-0', '4276171693', '5735376937', 31.726329601847524, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('4276171693-6724012232-0', '4276171693', '6724012232', 8.429645851096598, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('4703235733-12776948866-0', '4703235733', '12776948866', 30.326, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('4703235734-12776948852-0', '4703235734', '12776948852', 7.772, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('4703235738-12776948867-0', '4703235738', '12776948867', 88.972, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('4703235746-12776948849-0', '4703235746', '12776948849', 4.76, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('4703235747-12776948848-0', '4703235747', '12776948848', 4.313, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('5416576527-10565756902-0', '5416576527', '10565756902', 20.885362991252258, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('5416576527-9577384063-0', '5416576527', '9577384063', 7.0354429627748, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('5735376936-5735376937-0', '5735376936', '5735376937', 28.68191871622732, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('5735376937-4276171693-0', '5735376937', '4276171693', 31.726329601847524, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('5735541514-2242412982-0', '5735541514', '2242412982', 11.24508614687002, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('5758104218-6739011589-0', '5758104218', '6739011589', 33.46339855773244, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('5797451811-5797451824-0', '5797451811', '5797451824', 56.48842036023677, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('5797451811-6727444993-0', '5797451811', '6727444993', 41.60121165782104, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('5797451824-5797451811-0', '5797451824', '5797451811', 56.48842036023677, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('5797544675-11978436047-0', '5797544675', '11978436047', 4.704174314628733, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('5797544675-6727444993-0', '5797544675', '6727444993', 6.229626209234295, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('6712678086-12782098599-0', '6712678086', '12782098599', 15.82, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('6716241090-1852696989-0', '6716241090', '1852696989', 15.743879809731053, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('6716241090-1852697004-0', '6716241090', '1852697004', 39.122723185668505, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('6716241091-1852696989-0', '6716241091', '1852696989', 14.3251481342221, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('6716241091-6724006529-0', '6716241091', '6724006529', 20.092907915872377, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('6724006529-6716241091-0', '6724006529', '6716241091', 20.092907915872377, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('6724006529-6724012232-0', '6724006529', '6724012232', 92.63935878126239, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('6724012232-4276171693-0', '6724012232', '4276171693', 8.429645851096598, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('6724012232-6724006529-0', '6724012232', '6724006529', 92.6393587812624, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('6727444993-5797451811-0', '6727444993', '5797451811', 41.60121165782104, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('6727444993-5797544675-0', '6727444993', '5797544675', 6.229626209234295, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('6727444994-1802527565-0', '6727444994', '1802527565', 8.66364105677204, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('6727444994-6732723993-0', '6727444994', '6732723993', 131.76389789242646, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('6732723993-11045868731-0', '6732723993', '11045868731', 4.042713211578792, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('6732723993-6727444994-0', '6732723993', '6727444994', 131.76389789242646, FALSE, 'Scenario_Edge_Detail', FALSE),
+    ('6739011589-12591683966-0', '6739011589', '12591683966', 6.861849354431684, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('6739057332-2242413001-0', '6739057332', '2242413001', 11.83297779317513, TRUE, 'Scenario_Edge_Detail', FALSE),
+    ('6740099614-12782098906-0', '6740099614', '12782098906', 112.73, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('6786548527-11710410699-0', '6786548527', '11710410699', 8.899201, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('6786548531-12776948858-0', '6786548531', '12776948858', 2.934, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('6786548535-11775251458-0', '6786548535', '11775251458', 60.21, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('6786548536-11710410708-0', '6786548536', '11710410708', 8.615, TRUE, 'Ra_soat_edge_SC01', FALSE),
+    ('6786560407-6786560408-0', '6786560407', '6786560408', 43.84, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('6786560408-12782098565-0', '6786560408', '12782098565', 52.62, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('8359481483-10565756902-0', '8359481483', '10565756902', 37.44838795836138, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('8359481483-1852697051-0', '8359481483', '1852697051', 25.402198614276365, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('9577384063-4275364012-0', '9577384063', '4275364012', 6.469043506951021, TRUE, 'Scenario_Edge_Detail', TRUE),
+    ('9577384063-5416576527-0', '9577384063', '5416576527', 7.0354429627748, FALSE, 'Scenario_Edge_Detail', TRUE),
+    ('9577384069-4275357755-0', '9577384069', '4275357755', 19.375847916996666, TRUE, 'Scenario_Edge_Detail', TRUE)
+),
+endpoints AS (
+    SELECT from_node AS node_id FROM source_edges
+    UNION
+    SELECT to_node AS node_id FROM source_edges
+),
+checks AS (
+    SELECT
+        '01_SOURCE_NODE_COORDS'::text AS check_code,
+        'Node có tọa độ trong workbook SC-01'::text AS check_name,
+        COUNT(*)::text AS result_value,
+        '17; chỉ là cụm SC-01, không đại diện toàn graph'::text AS interpretation
+    FROM source_nodes
+
+    UNION ALL
+    SELECT
+        '02_SOURCE_EDGE_CANDIDATES',
+        'Edge ứng viên duy nhất trong workbook',
+        COUNT(*)::text,
+        '105; chưa đồng nghĩa có đủ geometry để nạp'
+    FROM source_edges
+
+    UNION ALL
+    SELECT
+        '03_DISTINCT_ENDPOINTS',
+        'Tổng node đầu/cuối duy nhất được tham chiếu bởi 105 Edge',
+        COUNT(*)::text,
+        'Đối chiếu với tọa độ và OSM_NODE hiện có'
+    FROM endpoints
+
+    UNION ALL
+    SELECT
+        '04_ENDPOINTS_WITH_SOURCE_COORDS',
+        'Endpoint có tọa độ trong 17 node SC-01',
+        COUNT(*)::text,
+        'Chỉ xác nhận tọa độ có trong workbook'
+    FROM endpoints e
+    JOIN source_nodes n ON n.node_id = e.node_id
+
+    UNION ALL
+    SELECT
+        '05_ENDPOINTS_WITHOUT_SOURCE_COORDS',
+        'Endpoint chưa có tọa độ trong workbook',
+        COUNT(*)::text,
+        'Cần truy xuất GraphML/Node List gốc; tuyệt đối không tự nội suy'
+    FROM endpoints e
+    LEFT JOIN source_nodes n ON n.node_id = e.node_id
+    WHERE n.node_id IS NULL
+
+    UNION ALL
+    SELECT
+        '06_ENDPOINTS_PRESENT_IN_OSM_NODE',
+        'Endpoint đã tồn tại trong public.OSM_NODE ở bất kỳ Graph_Version nào',
+        COUNT(DISTINCT e.node_id)::text,
+        'Nếu 0: chưa có node graph được nạp; nếu >0: cần kiểm tra đúng Graph_Version'
+    FROM endpoints e
+    JOIN public."OSM_NODE" n
+      ON n."Node_ID"::text = e.node_id
+
+    UNION ALL
+    SELECT
+        '07_OSM_NODE_ROWS',
+        'Tổng số bản ghi hiện có trong public.OSM_NODE',
+        COUNT(*)::text,
+        'Đọc trực tiếp database; không thay đổi dữ liệu'
+    FROM public."OSM_NODE"
+
+    UNION ALL
+    SELECT
+        '08_OSM_EDGE_ROWS',
+        'Tổng số bản ghi hiện có trong public.OSM_EDGE',
+        COUNT(*)::text,
+        'Đọc trực tiếp database; không thay đổi dữ liệu'
+    FROM public."OSM_EDGE"
+
+    UNION ALL
+    SELECT
+        '09_GRAPH_VERSION_ROWS',
+        'Số phiên bản graph hiện có trong public.GRAPH_VERSION',
+        COUNT(*)::text,
+        'Cần xác định đúng phiên bản trước khi nạp'
+    FROM public."GRAPH_VERSION"
+
+    UNION ALL
+    SELECT
+        '10_OSM_EDGE_GEOMETRY_ROWS',
+        'Số OSM_EDGE có Geometry hợp lệ và SRID 4326',
+        COUNT(*)::text,
+        'Điều kiện hình học bắt buộc theo DDL: GEOMETRY(LineString,4326)'
+    FROM public."OSM_EDGE"
+    WHERE "Geometry" IS NOT NULL
+      AND ST_SRID("Geometry") = 4326
+      AND GeometryType("Geometry") = 'LINESTRING'
+
+    UNION ALL
+    SELECT
+        '11_SOURCE_EDGES_WITHOUT_GEOMETRY',
+        'Edge ứng viên trong workbook chưa có geometry đường đi kèm',
+        COUNT(*)::text,
+        '105; workbook cung cấp endpoint/length nhưng không chứa đủ LineString cho từng Edge'
+    FROM source_edges
+
+    UNION ALL
+    SELECT
+        '12_SOURCE_EDGE_ENDPOINTS_VALID',
+        'Edge có cả From_Node và To_Node',
+        COUNT(*)::text,
+        'Kỳ vọng: 105'
+    FROM source_edges
+    WHERE COALESCE(from_node, '') <> ''
+      AND COALESCE(to_node, '') <> ''
+)
+SELECT check_code, check_name, result_value, interpretation
+FROM checks
+ORDER BY check_code;
